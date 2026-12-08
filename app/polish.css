@@ -1,0 +1,127 @@
+/* December 2026 polish pass: fixes found in a page-by-page review (desktop 1440px, phone 390px).
+   Loaded last so it refines the observatory theme without changing its tokens. */
+
+/* ---------- Shared ---------- */
+.observatory .main :is(.primary-button,.study-button) {text-align:left;}
+.observatory .main :is(.primary-button,.study-button) > svg {flex-shrink:0;}
+
+/* ---------- Course catalog ---------- */
+.observatory .catalog-heading {align-items:end;}
+.observatory .catalog-heading .catalog-count {
+  display:inline-flex;align-items:center;padding:.35rem .75rem;border:1px solid var(--ui-rule);border-radius:999px;
+  background:var(--ui-surface);font:500 .8rem/1.4 var(--font-geist-sans),sans-serif;color:var(--ui-copy);white-space:nowrap;
+}
+.observatory .catalog-heading .catalog-count .bi {display:flex;gap:.45rem;line-height:1.4;}
+.observatory .catalog-heading .catalog-count .bi-zh {margin:0;color:var(--ui-muted);}
+.visual-chip {
+  display:inline-flex;align-items:center;gap:.3rem;padding:.15rem .5rem;border:1px solid #3f5468;border-radius:999px;
+  font:500 .7rem/1.5 var(--font-geist-sans),sans-serif;color:#c4d3e3;background:#101a26;white-space:nowrap;
+}
+.visual-chip svg {color:var(--instrument);}
+.observatory .catalog-card footer > span:not(.completed-label) {display:inline-flex;align-items:center;gap:.3rem;color:var(--ui-muted);}
+.observatory .catalog-card .completed-label {display:inline-flex;align-items:center;gap:.3rem;color:var(--instrument);font-size:.78rem;}
+@media(max-width:620px) {
+  /* On a phone the summary doubled the page length; title, time and status are enough to choose a lesson. */
+  .observatory .course-catalog[data-layout=cards] .catalog-card .course-preview {display:none;}
+  .observatory .course-catalog[data-layout=cards] .catalog-card {padding:1rem;gap:.45rem;}
+  .observatory .course-catalog[data-layout=cards] .lesson-grid {gap:.6rem;}
+  .observatory .catalog-heading .catalog-count .bi {flex-direction:column;gap:0;align-items:flex-end;}
+  .observatory .catalog-heading .catalog-count {border-radius:10px;}
+}
+
+/* ---------- Lesson reader ---------- */
+.observatory .lesson-topbar .topbar-location {display:flex;align-items:center;gap:.6rem;min-width:0;color:var(--ui-copy);}
+.observatory .lesson-topbar .topbar-id {
+  flex-shrink:0;padding:.2rem .5rem;border:1px solid #4a5d72;border-radius:5px;
+  font:600 .72rem/1.4 var(--font-geist-mono),monospace;color:var(--instrument);background:#0d1926;
+}
+.observatory .lesson-topbar .topbar-location b {min-width:0;font-weight:550;}
+.observatory .lesson-topbar .topbar-location b .bi-en {display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:.85rem;color:var(--ui-copy);}
+.observatory .lesson-topbar .topbar-location b .bi-zh {display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:.76rem;margin:0;color:var(--ui-muted);}
+@media(min-width:1001px) {.observatory .lesson-topbar .topbar-location {max-width:22rem;}}
+@media(max-width:1000px) {.observatory .lesson-topbar .topbar-location b {display:none;}}
+
+.observatory .reader .lab-steps {padding-left:2.1rem;}
+@media(max-width:620px) {.observatory .reader .lab-steps {padding-left:1.7rem;}}
+
+/* Quiz: the selected answer says whether it was right. */
+.observatory .reader .options button[data-result=wrong] {border-color:#c98a6f;border-left-color:#c98a6f;background:#2a1d1c;box-shadow:none;}
+.observatory .reader .options button[data-result=wrong] .answer-key {background:#ffb49f;border-color:#ffb49f;color:#2a1410;}
+.observatory .reader .options button[data-result=correct] .answer-key {background:var(--instrument);border-color:var(--instrument);color:#101a20;}
+
+/* Further reading names its site and shows that it opens elsewhere. */
+.observatory .reader .resource-link {display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+.observatory .reader .resource-link .resource-host {
+  display:inline-flex;align-items:center;gap:.4rem;flex-shrink:0;
+  font:500 .75rem/1.4 var(--font-geist-mono),monospace;color:var(--ui-muted);
+}
+.observatory .reader .resource-link:hover {border-color:var(--instrument);}
+@media(max-width:620px) {.observatory .reader .resource-link {flex-direction:column;align-items:flex-start;gap:.6rem;}}
+
+/* End-of-lesson actions: the next step names the lesson it opens. */
+.observatory .reader-end {flex-wrap:wrap;}
+.observatory .main .reader-end .next-lesson {gap:.75rem;max-width:min(100%,30rem);margin-left:auto;padding-inline:1rem .6rem;}
+.observatory .reader-end .next-label {min-width:0;}
+.observatory .reader-end .next-label .bi-en,.observatory .reader-end .next-label .bi-zh {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.observatory .reader-end .next-label .bi-zh {color:inherit;opacity:.78;}
+@media(max-width:620px) {
+  .observatory .reader-end {flex-direction:column;align-items:stretch;}
+  .observatory .main .reader-end :is(.next-lesson,.study-button) {width:100%;max-width:none;margin:0;}
+  .observatory .main .reader-end .study-button {justify-content:flex-start;}
+  .observatory .main .reader-end .next-lesson {justify-content:space-between;}
+}
+
+/* Chapter list on narrow screens: one tidy list instead of wrapped fragments. */
+@media(max-width:850px) {
+  .observatory .chapter-index {display:grid;gap:0;padding:.5rem;}
+  .observatory .chapter-index strong {padding:.5rem .6rem .4rem;}
+  .observatory .chapter-index strong .bi {display:flex;gap:.5rem;align-items:baseline;}
+  .observatory .chapter-index strong .bi-zh {margin:0;}
+  .observatory .chapter-index a {padding:.55rem .6rem;border-left:2px solid transparent;}
+}
+
+/* ---------- Packet Tracer labs ---------- */
+/* The step-card button rule was turning the Copy control into a wide white bar. */
+.observatory .pt-steps .command-toolbar button {
+  display:flex;align-items:center;gap:.4rem;width:auto;flex:0 0 auto;margin:0;padding:.3rem .6rem;min-height:32px;
+  color:#ecf5fa;background:transparent;border:1px solid #5e7187;border-radius:5px;font-size:.76rem;font-weight:500;
+}
+.observatory .pt-steps .command-toolbar button:hover {background:#35465e;border-color:#7a8ea6;}
+.observatory .pt-steps .command-toolbar button svg {margin:0;color:inherit;}
+.observatory .main .pt-panel-heading h2 .bi-en {font-weight:650;letter-spacing:-.02em;}
+.observatory .main .pt-panel > h3 .bi-en {font-weight:650;letter-spacing:-.015em;}
+.observatory .main .pt-step-content h4 .bi-en {font-weight:600;}
+.observatory .pt-principle button {text-align:left;align-items:center;}
+.observatory .pt-principle button .bi {text-align:left;}
+@media(max-width:620px) {
+  .observatory .main .pt-panel-heading {flex-direction:column-reverse;gap:.8rem;}
+  .observatory .main .pt-panel-heading h2 .bi-en {font-size:1.6rem;line-height:1.25;}
+  .observatory .main .pt-panel-heading h2 .bi-zh {font-size:1.05rem;}
+}
+
+/* ---------- Role comparison ---------- */
+.observatory .role-comparison .role-start {display:inline-flex;align-items:center;gap:.7rem;margin-top:1.4rem;}
+.observatory .role-comparison .objective p .bi-en {font-size:1rem;font-weight:450;line-height:1.75;color:var(--ui-copy);}
+.observatory .role-comparison .objective p .bi-zh {font-size:.95rem;font-weight:400;line-height:1.85;color:var(--ui-muted);}
+.observatory .role-comparison > .role-collab {grid-column:1/-1;margin:1rem 0 0;max-width:72ch;}
+.observatory .role-comparison .role-collab h2 .bi-en {font:650 clamp(1.3rem,2.2vw,1.75rem)/1.3 var(--font-geist-sans),sans-serif;letter-spacing:-.025em;}
+.observatory .role-comparison .role-collab h2 .bi-zh {font-size:1.05rem;color:var(--ui-muted);}
+.observatory .role-comparison .role-collab .body-copy {margin-top:1rem;}
+.observatory .role-comparison .role-collab .body-copy .bi-en {color:var(--ui-copy);}
+.observatory .role-comparison .role-collab .body-copy .bi-zh {color:var(--ui-muted);}
+
+/* ---------- Reference library ---------- */
+.observatory .shelf-switch button .bi {overflow-wrap:normal;}
+@media(max-width:620px) {
+  .observatory .shelf-switch {display:grid;grid-template-columns:1fr 1fr;}
+  .observatory .shelf-switch button {padding:.6rem .7rem;}
+  .observatory .shelf-switch button > svg {display:none;}
+  .observatory .shelf-switch button .bi-en {font-size:.85rem;line-height:1.35;}
+}
+
+/* ---------- Footer ---------- */
+.observatory .page-footer nav button {padding:.35rem .2rem;min-height:44px;}
+.observatory .page-footer nav .bi {text-align:left;}
+.observatory .page-footer .back-to-top .bi {text-align:left;}
+.observatory .page-footer .back-to-top svg {flex-shrink:0;}
+@media(max-width:620px) {.observatory .page-footer nav .bi {text-align:center;}}

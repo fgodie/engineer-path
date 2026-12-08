@@ -4,7 +4,7 @@ export const dynamic = 'force-static';
 
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { LayoutGrid, List, ArrowRight, ArrowUpRight, BookOpen, Cable, Clock, HardDrive, Radio, Check, ChevronLeft, Clock3, FlaskConical, Images, Layers, Network, Route, Search, Server } from 'lucide-react';
+import { LayoutGrid, List, ArrowRight, ArrowUp, ArrowUpRight, ExternalLink, X, BookOpen, Cable, Clock, HardDrive, Radio, Check, ChevronLeft, Clock3, FlaskConical, Images, Layers, Network, Route, Search, Server } from 'lucide-react';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { lessons as originalLessons, stages, type Lesson } from './lessons';
 import { english as originalEnglish } from './english';
@@ -207,14 +207,14 @@ export default function Home() {
       </nav>
     </header>
     <main className="main" data-surface={selected ? 'lesson' : view} data-theme-track={selected?.track ?? (view === 'packet' ? 'network' : track)}>
-      {selected ? <LessonView view={view} key={selected.id} lesson={selected} parentLesson={reviewTrail.at(-1)}
+      {selected ? <LessonView key={selected.id} lesson={selected} parentLesson={reviewTrail.at(-1)}
           onBack={() => {
             const parent = reviewTrail.at(-1);
             if (parent) openLesson(parent, reviewTrail.slice(0, -1));
             else navigate(view);
           }} backToPacket={view === 'packet'} onPacketTracer={openPacketLab}
           onOpenLesson={lesson => openLesson(lesson, [...reviewTrail, selected])} completed={progress.completed.includes(selected.id)} onToggleCompleted={toggleCompleted}
-          onNext={nextLesson ? () => openLesson(nextLesson) : undefined} />
+          next={nextLesson} onNext={nextLesson ? () => openLesson(nextLesson) : undefined} />
           : <>
 
             <div className="workspace">
@@ -267,7 +267,7 @@ export default function Home() {
             <section data-layout={catalogLayout} className="course-catalog" aria-labelledby="catalog-title">
               <div className="catalog-heading">
                 <h2 id="catalog-title"><B en="Course catalog" zh="课程目录" /></h2>
-                <output><B en={`${results.length} lessons${terms.length ? ' across both tracks' : ''}`} zh={`${results.length} 节课程${terms.length ? ' · 搜索两个方向' : ''}`} /></output>
+                <output className="catalog-count"><B en={`${results.length} lessons${terms.length ? ' across both tracks' : ''}`} zh={`${results.length} 节课程${terms.length ? ' · 搜索两个方向' : ''}`} /></output>
               </div>
               <div className="catalog-controls">
                 <div>
@@ -304,12 +304,12 @@ export default function Home() {
                   {results.filter(lesson => lesson.stage === stage.key).map(lesson => <button type="button" className="lesson-card catalog-card" key={lesson.id} onClick={() => openLesson(lesson)}>
                     <div className="catalog-card-meta">
                       <span className="lesson-number">{lesson.id.toUpperCase()}</span>
-                      {(lessonDiagrams[lesson.id] || hasFoundationVisual(lesson.id)) && <Images size={16} aria-label="Visual example / 图解示例" />}
+                      {(lessonDiagrams[lesson.id] || hasFoundationVisual(lesson.id)) && <span className="visual-chip"><Images size={13} aria-hidden="true"/>Diagram · 图解</span>}
                     </div>
                     <h4><B en={lesson.en} zh={lesson.title} /></h4>
                     {catalogLayout === 'cards' && <p className="course-preview"><B en={english[lesson.id].summary} zh={lesson.summary}/></p>}
                     <footer>
-                      <ArrowUpRight className="course-open" size={18} aria-hidden="true"/><span><Clock3 size={14} aria-hidden="true" /> {lesson.minutes} min</span>
+                      <ArrowRight className="course-open" size={17} aria-hidden="true"/><span><Clock3 size={14} aria-hidden="true" /> {lesson.minutes} min</span>
                       {progress.completed.includes(lesson.id) && <span className="completed-label"><Check size={15} aria-hidden="true" /> Done / 已完成</span>}
                     </footer>
                   </button>)}
@@ -342,7 +342,7 @@ export default function Home() {
             </div>}
           </> : view === 'packet' ? <PacketTracerGuide key={packetLabId ?? 'default'} initialLabId={packetLabId}
             onOpenLesson={id => { const lesson = lessons.find(item => item.id === id); if (lesson) openLesson(lesson); }} />
-            : view === 'compare' ? <Compare /> : <Resources />}
+            : view === 'compare' ? <Compare onStart={chooseTrack} /> : <Resources />}
             </div>
           </>}
       <footer className="page-footer">
@@ -350,26 +350,28 @@ export default function Home() {
         <nav aria-label="Footer navigation / 页脚导航">
           {(Object.keys(views) as View[]).map(id=><button key={id} onClick={()=>navigate(id)}><B en={compactDestinations[id][0]} zh={compactDestinations[id][1]}/></button>)}
         </nav>
-        <button className="back-to-top" onClick={()=>window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}><ArrowUpRight size={17}/><B en="Back to top" zh="返回顶部"/></button>
+        <button className="back-to-top" onClick={()=>window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}><ArrowUp size={17} aria-hidden="true"/><B en="Back to top" zh="返回顶部"/></button>
       </footer>
     </main>
   </div>;
 }
-function Topbar({ view, children, headerRef }: {
-  view: View;
+function Topbar({ lesson, children, headerRef }: {
+  lesson: Lesson;
   children?: React.ReactNode;
   headerRef?: React.Ref<HTMLElement>;
 }) {
-  return <header ref={headerRef} className={children ? 'topbar lesson-topbar' : 'topbar'}>
-    <div className="topbar-location"><BookOpen size={18}/><b><B en={views[view].en} zh={views[view].zh}/></b></div>
+  return <header ref={headerRef} className="topbar lesson-topbar">
+    <div className="topbar-location">
+      <span className="topbar-id">{lesson.id.toUpperCase()}</span>
+      <b><B en={lesson.en} zh={lesson.title}/></b>
+    </div>
     {children}
-    <span className="language">EN + 中文</span>
   </header>;
 }
 
-function LessonView({ view, lesson: l, parentLesson, onOpenLesson, onBack, backToPacket, onNext, onPacketTracer, completed, onToggleCompleted }: {
-  view: View;
+function LessonView({ lesson: l, parentLesson, onOpenLesson, onBack, backToPacket, next, onNext, onPacketTracer, completed, onToggleCompleted }: {
   lesson: Lesson;
+  next?: Lesson;
   parentLesson?: Lesson;
   onOpenLesson: (lesson: Lesson) => void;
   onBack: () => void;
@@ -415,7 +417,7 @@ function LessonView({ view, lesson: l, parentLesson, onOpenLesson, onBack, backT
  }
 
  return <Tabs className="lesson-layout" defaultValue="read" onValueChange={revealSection}>
-  <Topbar view={view} headerRef={headerRef}>
+  <Topbar lesson={l} headerRef={headerRef}>
     <TabsList className="lesson-nav" aria-label="Lesson sections / 课程栏目">
       <TabsTrigger value="read"><BookOpen aria-hidden="true"/><B en="Concepts" zh="知识讲解"/></TabsTrigger>
       <TabsTrigger value="lab"><FlaskConical aria-hidden="true"/><B en="Hands-on lab" zh="动手实验"/></TabsTrigger>
@@ -447,7 +449,7 @@ function LessonView({ view, lesson: l, parentLesson, onOpenLesson, onBack, backT
     {l.sections.map((section,i)=><section className="lesson-section" id={`chapter-${i}`} key={section.heading}><h2><B en={e.sections[i].heading} zh={section.heading}/></h2><p><B en={e.sections[i].body} zh={section.body}/></p><LessonFigure lessonId={l.id} section={i}/><FoundationVisual lessonId={l.id} section={i}/></section>)}
     <div className="takeaway"><b><B en="Key takeaway" zh="记住这一点"/></b><p><B en={e.takeaway} zh={l.takeaway}/></p></div>
     <h2 className="reference-heading"><B en="Further reading" zh="继续阅读"/></h2>
-    <a className="resource-link" href={l.source.url} target="_blank" rel="noreferrer"><B en={l.source.title} zh={referenceTitles[l.source.title]}/></a>
+    <a className="resource-link" href={l.source.url} target="_blank" rel="noreferrer"><B en={l.source.title} zh={referenceTitles[l.source.title]}/><span className="resource-host">{new URL(l.source.url).hostname}<ExternalLink size={15} aria-hidden="true"/></span></a>
     </div>
    </TabsContent>
    <TabsContent value="lab"><section className="lesson-section">
@@ -462,7 +464,13 @@ function LessonView({ view, lesson: l, parentLesson, onOpenLesson, onBack, backT
    <TabsContent value="quiz"><section className="quiz">
     <p className="overline"><B en="Check your understanding" zh="检查你的理解"/></p>
     <h2><B en={e.quiz.question} zh={l.quiz.question}/></h2>
-    <div className="options">{l.quiz.options.map((option,i)=><button key={option} aria-pressed={answer===i} className={answer===i?'selected':''} onClick={()=>setAnswer(i)}><span className="answer-key" aria-hidden="true">{answer===i?<Check size={16}/>:String.fromCharCode(65+i)}</span><B en={e.quiz.options[i]} zh={option}/></button>)}</div>
+    <div className="options">{l.quiz.options.map((option,i)=>{
+      const result = answer===null ? undefined : i===l.quiz.correct && answer===i ? 'correct' : answer===i ? 'wrong' : undefined;
+      return <button key={option} aria-pressed={answer===i} data-result={result} className={answer===i?'selected':''} onClick={()=>setAnswer(i)}>
+        <span className="answer-key" aria-hidden="true">{result==='correct'?<Check size={16}/>:result==='wrong'?<X size={16}/>:String.fromCharCode(65+i)}</span>
+        <B en={e.quiz.options[i]} zh={option}/>
+      </button>;
+    })}</div>
     {answer!==null&&<div aria-live="polite" className={`feedback ${answer===l.quiz.correct?'correct':''}`}><b><B en={answer===l.quiz.correct?'Correct':'Try again'} zh={answer===l.quiz.correct?'回答正确':'再想一想'}/></b><p><B en={e.quiz.explanation} zh={l.quiz.explanation}/></p></div>}
    </section></TabsContent>
   </div>
@@ -471,12 +479,14 @@ function LessonView({ view, lesson: l, parentLesson, onOpenLesson, onBack, backT
       <Check size={17} aria-hidden="true" />
       <B en={completed ? 'Completed · Undo' : 'Mark as complete'} zh={completed ? '已完成 · 撤销' : '标记为已完成'}/>
     </button>
-    {onNext && <button className="primary-button" onClick={onNext}><B en="Next lesson" zh="下一课"/></button>}
+    {onNext && next && <button className="primary-button next-lesson" onClick={onNext}>
+      <span className="next-label"><B en={'Next · '+next.en} zh={'下一课 · '+next.title}/></span><ArrowRight size={16} aria-hidden="true"/>
+    </button>}
   </div>
   </article></div>
  </Tabs>;
 }
-function Compare(){return <article className="reader role-comparison"><header className="section-cover role-cover"><NightBackdrop track="network" scene="orbit"/><h1><B en="Two roles, one shared foundation." zh="两种方向，一套共同基础。"/></h1><p className="reader-summary"><B en="Network engineers make connectivity reliable. Systems engineers make compute, identity and services reliable. Responsibilities vary by company and team." zh="Network Engineer 让连接可靠；System Engineer 让计算、身份与服务可靠。具体职责会随公司与团队而变化。"/></p></header><div className="compare-grid"><section><div className="role-hardware"><HardwareBackdrop track="network"/></div><Network/><h2><B en="Network Engineer" zh="网络工程师"/></h2><p><B en="Focus on how data reaches its destination." zh="关注数据如何抵达目标。"/></p><ul><li><B en="Switching, routing, wireless and WANs" zh="交换、路由、无线与广域网"/></li><li><B en="Network segmentation, perimeter security and VPNs" zh="网络分段、边界安全、VPN"/></li><li><B en="Troubleshooting packet loss, latency, routing and links" zh="丢包、延迟、路由与链路排障"/></li><li><B en="Network automation and architecture" zh="网络自动化与架构设计"/></li></ul></section><section><div className="role-hardware"><HardwareBackdrop track="system"/></div><Server/><h2><B en="System Engineer" zh="系统工程师"/></h2><p><B en="Focus on how services keep running." zh="关注服务如何持续运行。"/></p><ul><li><B en="Windows / Linux and patch management" zh="Windows / Linux 与补丁管理"/></li><li><B en="AD, permissions, virtualization and storage" zh="AD、权限、虚拟化与存储"/></li><li><B en="Backup, monitoring, high availability and disaster recovery" zh="备份、监控、高可用与灾难恢复"/></li><li><B en="Scripting, configuration management and infrastructure as code" zh="脚本、配置管理与基础设施即代码"/></li></ul></section></div><div className="objective"><span><B en="Shared foundations" zh="共同基础"/></span><p><B en="TCP/IP, DNS, DHCP, security fundamentals, log analysis, scripting, change management and layered troubleshooting. Start with networking fundamentals before choosing a primary track." zh="TCP/IP、DNS、DHCP、基础安全、日志分析、脚本、变更管理与分层排障。建议先学完网络基础，再选择主要方向。"/></p></div><h2><B en="How do both roles investigate an inaccessible website?" zh="遇到“网站打不开”，如何协作？"/></h2><p className="body-copy"><B en="The network team checks routes, links, firewalls and port connectivity. The systems team checks DNS records, service listeners, certificates, application logs and resources. Both use a shared timeline and packet-capture evidence instead of drawing conclusions from ping alone." zh="网络侧检查路由、链路、防火墙与端口连通性；系统侧检查 DNS 记录、服务监听、证书、应用日志与资源。两边用同一时间线和抓包证据定位故障，避免只凭 ping 结果下结论。"/></p></article>}
+function Compare({ onStart }: { onStart: (track: Track) => void }){return <article className="reader role-comparison"><header className="section-cover role-cover"><NightBackdrop track="network" scene="orbit"/><h1><B en="Two roles, one shared foundation." zh="两种方向，一套共同基础。"/></h1><p className="reader-summary"><B en="Network engineers make connectivity reliable. Systems engineers make compute, identity and services reliable. Responsibilities vary by company and team." zh="Network Engineer 让连接可靠；System Engineer 让计算、身份与服务可靠。具体职责会随公司与团队而变化。"/></p></header><div className="compare-grid"><section><div className="role-hardware"><HardwareBackdrop track="network"/></div><Network/><h2><B en="Network Engineer" zh="网络工程师"/></h2><p><B en="Focus on how data reaches its destination." zh="关注数据如何抵达目标。"/></p><ul><li><B en="Switching, routing, wireless and WANs" zh="交换、路由、无线与广域网"/></li><li><B en="Network segmentation, perimeter security and VPNs" zh="网络分段、边界安全、VPN"/></li><li><B en="Troubleshooting packet loss, latency, routing and links" zh="丢包、延迟、路由与链路排障"/></li><li><B en="Network automation and architecture" zh="网络自动化与架构设计"/></li></ul><button type="button" className="study-button role-start" onClick={()=>onStart('network')}><B en="Start the network track" zh="开始网络方向"/><ArrowRight size={16} aria-hidden="true"/></button></section><section><div className="role-hardware"><HardwareBackdrop track="system"/></div><Server/><h2><B en="System Engineer" zh="系统工程师"/></h2><p><B en="Focus on how services keep running." zh="关注服务如何持续运行。"/></p><ul><li><B en="Windows / Linux and patch management" zh="Windows / Linux 与补丁管理"/></li><li><B en="AD, permissions, virtualization and storage" zh="AD、权限、虚拟化与存储"/></li><li><B en="Backup, monitoring, high availability and disaster recovery" zh="备份、监控、高可用与灾难恢复"/></li><li><B en="Scripting, configuration management and infrastructure as code" zh="脚本、配置管理与基础设施即代码"/></li></ul><button type="button" className="study-button role-start" onClick={()=>onStart('system')}><B en="Start the system track" zh="开始系统方向"/><ArrowRight size={16} aria-hidden="true"/></button></section></div><div className="objective"><span><B en="Shared foundations" zh="共同基础"/></span><p><B en="TCP/IP, DNS, DHCP, security fundamentals, log analysis, scripting, change management and layered troubleshooting. Start with networking fundamentals before choosing a primary track." zh="TCP/IP、DNS、DHCP、基础安全、日志分析、脚本、变更管理与分层排障。建议先学完网络基础，再选择主要方向。"/></p></div><section className="role-collab"><h2><B en="How do both roles investigate an inaccessible website?" zh="遇到“网站打不开”，如何协作？"/></h2><p className="body-copy"><B en="The network team checks routes, links, firewalls and port connectivity. The systems team checks DNS records, service listeners, certificates, application logs and resources. Both use a shared timeline and packet-capture evidence instead of drawing conclusions from ping alone." zh="网络侧检查路由、链路、防火墙与端口连通性；系统侧检查 DNS 记录、服务监听、证书、应用日志与资源。两边用同一时间线和抓包证据定位故障，避免只凭 ping 结果下结论。"/></p></section></article>}
 function Resources() {
   const [shelf,setShelf] = useState<'guides'|'readings'>('guides');
   const [filter,setFilter] = useState('');
@@ -493,7 +503,7 @@ function Resources() {
       <button aria-pressed={shelf==='guides'} onClick={()=>setShelf('guides')}><BookOpen size={18}/><B en="Recommended guides" zh="推荐先读"/><strong>{guides.length}</strong></button>
       <button aria-pressed={shelf==='readings'} onClick={()=>setShelf('readings')}><Layers size={18}/><B en="Topic references" zh="按主题阅读"/><strong>{readings.length}</strong></button>
     </div>}
-    {!guides.length && !readings.length && <div className="catalog-empty" role="status"><Search size={28} aria-hidden="true"/><p><B en="No references match this search." zh="没有找到匹配的资料。"/></p><button className="study-button" onClick={()=>setFilter('')}>Clear search / 清除搜索</button></div>}
+    {!guides.length && !readings.length && <div className="catalog-empty" role="status"><Search size={28} aria-hidden="true"/><p><B en="No references match this search." zh="没有找到匹配的资料。"/></p><button className="study-button" onClick={()=>setFilter('')}><B en="Clear search" zh="清除搜索"/></button></div>}
     {filter.trim() && guides.length > 0 && <h2><B en="Start with these guides" zh="推荐先读" /></h2>}
     {(shelf === 'guides' || filter.trim()) && <div className="reference-grid">
       {guides.map(resource => <a className="reference-card" key={resource.url} href={resource.url} target="_blank" rel="noreferrer">

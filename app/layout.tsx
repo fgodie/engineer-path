@@ -4,6 +4,7 @@ import './globals.css';
 import './workbench.css';
 import './observatory.css';
 import './flight-controls.css';
+import './polish.css';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',

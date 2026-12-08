@@ -1,0 +1,413 @@
+/* ==========================================================================
+   Night shift: the cyberpunk edition.
+   A neon-lit network room. Cyan is the action tube, magenta is the signage
+   and "you are here", amber is a caution light used only for warnings.
+   Panels are cut-corner HUD plates; the one loud moment is the vertical
+   Chinese neon sign in the hero.
+   Loaded last; every rule is scoped to .observatory.cyber so it wins cleanly.
+   ========================================================================== */
+
+.observatory.cyber {
+  --void:#07060f; --plate:#0f0d1c; --plate-up:#17142b; --plate-hi:#211d3c;
+  --wire:#2f2a52; --wire-hi:#4a4380;
+  --cyan:#2ee6ff; --cyan-deep:#06262d; --magenta:#ff3d9a; --magenta-deep:#2c0b1e; --amber:#ffd23f;
+  --ink:#eeecff; --ink-soft:#cfcbef; --dim:#a19dc9;
+  --tube:var(--cyan); --sign:var(--magenta); --tube-deep:var(--cyan-deep);
+  --cut:12px; --line:var(--wire); --fill:var(--plate);
+  --hud:var(--font-cyber),'Chakra Petch','Rajdhani','PingFang SC','Microsoft YaHei',sans-serif;
+
+  /* Re-point the tokens the earlier layers already use. */
+  --ui-floor:var(--void); --ui-surface:var(--plate); --ui-raised:var(--plate-up);
+  --ui-rule:var(--wire); --ui-copy:var(--ink-soft); --ui-muted:var(--dim);
+  --ui-radius:2px; --ui-shadow:none;
+  --instrument:var(--tube); --instrument-dark:var(--tube-deep);
+  --edge:var(--wire); --quiet:var(--dim);
+  --night-display:var(--hud);
+  --control-edge:var(--wire-hi); --control-well:var(--plate); --control-ink:var(--ink);
+  background:var(--void); color:var(--ink);
+}
+.observatory.cyber:has(.main[data-theme-track=system]) {--tube:var(--magenta);--sign:var(--cyan);--tube-deep:var(--magenta-deep);--instrument:var(--tube);}
+.observatory.cyber .main,
+.observatory.cyber .main[data-theme-track=system] {
+  --orbit-light:var(--tube); --orbit-shadow:var(--tube-deep);
+  --trace:var(--tube); --signal:var(--tube); --direction-ink:var(--tube);
+  --deck:var(--plate); --panel:var(--plate-up); --trace-line:var(--wire-hi);
+  background:
+    linear-gradient(#ffffff05 1px,transparent 1px) 0 0/100% 56px,
+    linear-gradient(90deg,#ffffff05 1px,transparent 1px) 0 0/56px 100%,
+    radial-gradient(ellipse 60rem 30rem at 92% 0,#ff3d9a12,transparent),
+    radial-gradient(ellipse 50rem 40rem at 0 34rem,#2ee6ff0d,transparent),
+    var(--void);
+}
+.observatory.cyber ::selection {background:var(--magenta);color:#14020b;}
+
+/* Faint scanlines over everything: texture, not noise. */
+.observatory.cyber::after {
+  content:'';position:fixed;inset:0;z-index:60;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent 0 2px,#0000000d 2px 3px);
+}
+@media (prefers-contrast:more),(forced-colors:active),print {.observatory.cyber::after {display:none;}}
+
+/* ---------- The HUD plate ----------------------------------------------------
+   Cut top-right and bottom-left corners, a 1px wire on the straight edges and
+   a matching diagonal on each cut. Change --line / --fill per component.      */
+.observatory.cyber.cyber.cyber :is(
+  .catalog-card,.stage-jumps a,.chapter-index,.field-case,.reference-card,.compare-grid section,
+  .study-progress,.catalog-controls,.objective,.takeaway,.resource-link,.reader .quiz,.options button,
+  .pt-guide .pt-panel,.pt-lab-picker button,.action-dock a,.reader-end,.case-evidence,.lab-env,
+  .role-hardware,.library-search,.shelf-switch button,.page-footer
+) {
+  border:0;border-radius:0;box-shadow:inset 0 0 0 1px var(--line);
+  background:
+    linear-gradient(to bottom left,transparent calc(50% - .7px),var(--line) 0 calc(50% + .7px),transparent 0) top right/var(--cut) var(--cut) no-repeat,
+    linear-gradient(to top right,transparent calc(50% - .7px),var(--line) 0 calc(50% + .7px),transparent 0) bottom left/var(--cut) var(--cut) no-repeat,
+    var(--fill);
+  clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)));
+}
+.observatory.cyber :is(.catalog-card,.stage-jumps a,.pt-lab-picker button,.action-dock a,.resource-link,.options button,.shelf-switch button):is(:hover,:focus-visible) {--line:var(--tube);}
+.observatory.cyber :is(.catalog-card,.stage-jumps a,.pt-lab-picker button,.action-dock a,.resource-link,.options button,.shelf-switch button,.primary-button,.study-button,.back):focus-visible {outline-offset:-4px!important;}
+
+/* ---------- Type -------------------------------------------------------------- */
+.observatory.cyber :is(h1,h2,h3) .bi-en,
+.observatory.cyber .catalog-card h4 .bi-en,
+.observatory.cyber :is(.wordmark,.destination .bi-en,.primary-button,.study-button,.back,.catalog-count,.lesson-order,.visual-chip,.reader-order,[role=tab] .bi-en,.stage-link-title .bi-en,.action-dock a span[lang=en]) {
+  font-family:var(--hud);
+}
+.observatory.cyber .catalog-heading h2 .bi-en,
+.observatory.cyber .reader > h2 .bi-en {font:700 clamp(2.3rem,4.6vw,4.4rem)/.95 var(--hud);letter-spacing:-.01em;text-transform:uppercase;color:var(--ink);}
+.observatory.cyber .catalog-heading h2 .bi-zh {color:var(--sign);letter-spacing:.3em;}
+.observatory.cyber .reader-section h2 .bi-en,.observatory.cyber .lesson-section h2 .bi-en {font-weight:650;letter-spacing:.005em;}
+.observatory.cyber code {font-family:var(--font-geist-mono),monospace;}
+
+/* ---------- Header ------------------------------------------------------------- */
+.observatory.cyber .global-header {
+  position:relative;z-index:40;background:#07060f;
+  border-bottom:1px solid var(--wire);box-shadow:0 1px 0 #ff3d9a33;
+}
+.observatory.cyber .wordmark {font:700 1.55rem/1 var(--hud);letter-spacing:.02em;text-transform:uppercase;color:var(--ink);}
+.observatory.cyber .wordmark svg {
+  border:0;border-radius:0;background:var(--cyan);color:#041114;
+  clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px));
+}
+.observatory.cyber .global-sections {
+  border:0;border-radius:0;background:var(--plate);box-shadow:inset 0 0 0 1px var(--wire);
+  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));
+}
+.observatory.cyber .global-sections::before {
+  border-radius:0;background:var(--sign);
+  clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));
+}
+.observatory.cyber .destination {border-radius:0;color:var(--ink-soft);}
+.observatory.cyber .destination:hover {background:#ffffff08;color:var(--ink);}
+.observatory.cyber .destination[aria-current=page] {background:transparent;color:#18020d;}
+.observatory.cyber .destination[aria-current=page] :is(.bi-zh,svg) {color:#3b0a24;}
+.observatory.cyber .destination[aria-current=page]::after {display:none;}
+
+/* ---------- Buttons ------------------------------------------------------------- */
+.observatory.cyber .main :is(.primary-button,.study-button,.back,.pt-official,.pt-step-check,.pt-download,.trace-control,.pt-finish button,.case-review) {
+  border-radius:0;box-shadow:none;font-family:var(--hud);font-weight:600;letter-spacing:.01em;
+  clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px));
+}
+.observatory.cyber .main .primary-button,
+.observatory.cyber .atlas-title .launch-lesson .primary-button {
+  background:var(--tube);color:#05050c;border:0;
+  clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px));border-radius:0;
+}
+.observatory.cyber .main .primary-button :is(.bi-zh,.bi-en) {color:inherit;}
+.observatory.cyber .main .primary-button:hover {background:#fff;color:#05050c;}
+.observatory.cyber .main .primary-button svg {color:inherit;background:none;}
+.observatory.cyber .main :is(.study-button,.back,.pt-step-check,.pt-download,.trace-control,.pt-finish button,.case-review) {
+  background:
+    linear-gradient(to bottom left,transparent calc(50% - .7px),var(--wire-hi) 0 calc(50% + .7px),transparent 0) top right/9px 9px no-repeat,
+    linear-gradient(to top right,transparent calc(50% - .7px),var(--wire-hi) 0 calc(50% + .7px),transparent 0) bottom left/9px 9px no-repeat,
+    var(--plate-up);
+  border:0;box-shadow:inset 0 0 0 1px var(--wire-hi);color:var(--ink);
+}
+.observatory.cyber .main :is(.study-button,.back,.pt-step-check,.pt-download,.trace-control,.pt-finish button,.case-review):hover {
+  box-shadow:inset 0 0 0 1px var(--tube);color:#fff;
+}
+.observatory.cyber .main .study-button[aria-pressed=true],
+.observatory.cyber .main .pt-step-check[aria-pressed=true] {box-shadow:inset 0 0 0 1px var(--tube);color:var(--tube);}
+
+/* ---------- Track tabs ---------------------------------------------------------- */
+.observatory.cyber .track-studio #track-selector {
+  border-radius:0!important;border:0!important;background:#07060fd9!important;box-shadow:inset 0 0 0 1px var(--wire-hi);
+  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));
+}
+.observatory.cyber .track-studio #track-selector [role=tab] {border-radius:0!important;}
+.observatory.cyber .track-studio #track-selector [aria-selected=true] {background:var(--tube)!important;color:#05050c!important;box-shadow:none!important;}
+.observatory.cyber #track-selector [aria-selected=true] :is(.bi-zh,.bi-en,svg) {color:#05050c!important;}
+.observatory.cyber .track-studio #track-selector [aria-selected=true] > svg:first-child {background:transparent;border-color:#05050c66;color:#05050c!important;border-radius:0;}
+.observatory.cyber .track-studio #track-selector [role=tab] > svg:first-child {border-radius:0;}
+
+/* ---------- Hero ---------------------------------------------------------------- */
+.observatory.cyber .atlas-cover.night-cover {
+  border:0;border-radius:0;background:#06050d;
+  clip-path:polygon(0 0,calc(100% - 28px) 0,100% 28px,100% 100%,28px 100%,0 calc(100% - 28px));
+}
+/* Duotone the photograph into the two neon tubes. */
+.observatory.cyber .atlas-cover > .night-backdrop {filter:grayscale(1) contrast(1.15) brightness(.85);}
+.observatory.cyber .atlas-cover.night-cover::after {
+  content:'';display:block;position:absolute;inset:0;width:auto;height:auto;margin:0;border:0;transform:none;z-index:0;pointer-events:none;mix-blend-mode:color;opacity:.85;
+  background:linear-gradient(115deg,#2ee6ff 10%,#7b3dff 52%,#ff3d9a 90%);
+}
+.observatory.cyber .atlas-cover.night-cover::before {
+  z-index:0;
+  background:
+    linear-gradient(90deg,#07060ff2 0,#07060fc4 38%,#07060f30 70%,transparent),
+    linear-gradient(0deg,#07060fd9,transparent 38%);
+}
+.observatory.cyber .atlas-cover .atlas-title,.observatory.cyber .atlas-cover .study-progress {position:relative;z-index:1;}
+.observatory.cyber .atlas-title h1 .orbital-title {font:700 1em/.86 var(--hud);letter-spacing:-.01em;text-transform:uppercase;color:var(--ink);}
+.observatory.cyber .orbital-title em {color:transparent;-webkit-text-stroke:1.5px var(--tube);text-shadow:0 0 18px color-mix(in srgb,var(--tube) 45%,transparent);}
+.observatory.cyber .atlas-title h1 .bi-zh {color:var(--ink-soft);letter-spacing:.35em;font-weight:500;}
+.observatory.cyber .atlas-title p .bi-en {color:var(--ink);}
+.observatory.cyber .atlas-title p .bi-zh {color:var(--ink-soft);}
+.observatory.cyber .launch-topic .bi-en {color:var(--ink-soft);}
+
+/* The sign. Two characters per line, vertical, a single power-on flicker. */
+.observatory.cyber .neon-sign {
+  position:absolute;z-index:1;top:clamp(1.2rem,3vw,2.6rem);right:clamp(1.2rem,3.6vw,3.6rem);
+  display:flex;flex-direction:row-reverse;gap:.35rem;padding:.9rem .7rem;
+  border:2px solid color-mix(in srgb,var(--sign) 70%,transparent);
+  box-shadow:0 0 18px color-mix(in srgb,var(--sign) 35%,transparent),inset 0 0 18px color-mix(in srgb,var(--sign) 22%,transparent);
+  background:#07060f99;
+}
+.observatory.cyber .neon-sign span {
+  writing-mode:vertical-rl;text-orientation:upright;
+  font:800 clamp(2rem,3.6vw,3.4rem)/1 'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans SC',sans-serif;letter-spacing:.12em;
+  color:#ffe9f4;
+  text-shadow:0 0 4px #fff,0 0 10px var(--sign),0 0 22px var(--sign),0 0 44px var(--sign);
+}
+.observatory.cyber:has(.main[data-theme-track=system]) .neon-sign span {color:#e9fdff;}
+.observatory.cyber .neon-sign span + span {opacity:.92;}
+@media (prefers-reduced-motion:no-preference) {
+  .observatory.cyber .neon-sign {animation:sign-on 1.3s steps(1,end) .25s both;}
+  @keyframes sign-on {0%{opacity:.08}12%{opacity:1}18%{opacity:.2}26%{opacity:1}31%{opacity:.35}44%,100%{opacity:1}}
+}
+.observatory.cyber .atlas-cover .study-progress {
+  --fill:#07060fd9;--line:var(--wire-hi);backdrop-filter:blur(8px);
+}
+.observatory.cyber .completion-dial circle:last-child {stroke:var(--tube);}
+.observatory.cyber .study-progress progress {accent-color:var(--tube);}
+.observatory.cyber .study-progress strong {font-family:var(--hud);color:var(--tube);}
+
+@media(max-width:820px) {
+  .observatory.cyber .neon-sign {top:auto;bottom:auto;right:1rem;top:4.6rem;padding:.6rem .5rem;}
+  .observatory.cyber .neon-sign span {font-size:1.7rem;}
+}
+@media(max-width:620px) {
+  .observatory.cyber .neon-sign {top:4.2rem;}
+  .observatory.cyber .atlas-cover.night-cover::before {background:linear-gradient(to top,#07060f 30%,#07060ff0 46%,#07060f80 68%,transparent 86%);}
+  .observatory.cyber .atlas-cover.night-cover {clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));}
+}
+
+/* ---------- Shortcuts, catalog ---------------------------------------------------- */
+.observatory.cyber .action-dock {gap:.6rem;background:none;border:0;}
+.observatory.cyber .action-dock a {--fill:var(--plate);--cut:10px;color:var(--ink);}
+.observatory.cyber .action-dock a svg {color:var(--tube);}
+.observatory.cyber .action-dock a span[lang=zh-CN] {color:var(--dim);}
+
+.observatory.cyber .catalog-heading {border-bottom:1px solid var(--wire);padding-bottom:1rem;}
+.observatory.cyber .catalog-heading .catalog-count {border-radius:0;border-color:var(--wire-hi);background:var(--plate);}
+.observatory.cyber .catalog-controls {--fill:var(--plate);--cut:10px;}
+.observatory.cyber .catalog-search,
+.observatory.cyber .library-search input,
+.observatory.cyber .catalog-search input {border-radius:0;}
+.observatory.cyber .catalog-search {background:var(--void);box-shadow:inset 0 0 0 1px var(--wire-hi);border:0;}
+.observatory.cyber .catalog-search:focus-within {box-shadow:inset 0 0 0 1px var(--tube);}
+.observatory.cyber .catalog-search svg {color:var(--tube);}
+.observatory.cyber .layout-switch {border-radius:0;border-color:var(--wire-hi);background:var(--void);}
+.observatory.cyber .layout-switch button {border-radius:0;}
+.observatory.cyber .layout-switch button[aria-pressed=true] {background:var(--tube);color:#05050c;}
+
+.observatory.cyber .stage-jumps a {--fill:var(--plate);}
+.observatory.cyber .stage-jumps a::after {display:none;}
+.observatory.cyber .stage-segments i {border-radius:0;background:var(--wire);}
+.observatory.cyber .stage-segments i[data-complete=true] {background:var(--tube);box-shadow:0 0 6px var(--tube);}
+.observatory.cyber .route-icon {color:var(--sign);}
+
+.observatory.cyber .catalog-stage {border-top:1px solid var(--wire);}
+.observatory.cyber .catalog-stage-heading h3 .bi-en {font:700 1.35rem/1.2 var(--hud);text-transform:uppercase;letter-spacing:.02em;color:var(--ink);}
+.observatory.cyber .catalog-stage-heading h3 .bi-zh {color:var(--sign);}
+.observatory.cyber .catalog-card {--fill:linear-gradient(160deg,var(--plate-up),var(--plate) 70%);--cut:14px;border-left:0;}
+.observatory.cyber .catalog-card::before {display:none;}
+.observatory.cyber .catalog-card[data-complete] {--line:color-mix(in srgb,var(--sign) 55%,var(--wire));}
+.observatory.cyber .catalog-card:hover {--fill:linear-gradient(160deg,var(--plate-hi),var(--plate-up) 70%);}
+.observatory.cyber .catalog-card h4 .bi-en {font-weight:600;font-size:1.08rem;letter-spacing:.01em;color:var(--ink);}
+.observatory.cyber .catalog-card .lesson-number {color:var(--dim);border:1px solid var(--wire-hi);border-radius:0;padding:.1rem .4rem;}
+.observatory.cyber .lesson-order {color:var(--tube);}
+.observatory.cyber .visual-chip {border-radius:0;border-color:var(--wire-hi);background:var(--void);}
+.observatory.cyber .visual-chip svg {color:var(--sign);}
+.observatory.cyber .catalog-card .course-open {color:var(--tube);}
+.observatory.cyber .catalog-card footer {border-top-color:var(--wire);}
+.observatory.cyber .catalog-card .completed-label {color:var(--sign);}
+.observatory.cyber .course-catalog[data-layout=list] .catalog-card {--cut:10px;}
+.observatory.cyber .course-catalog[data-layout=list] .lesson-order .order-short {color:var(--tube);}
+
+/* ---------- Lesson reader -------------------------------------------------------- */
+.observatory.cyber .lesson-topbar {background:#07060fe6;backdrop-filter:blur(10px);border-bottom:1px solid var(--wire);box-shadow:0 1px 0 #2ee6ff22;}
+.observatory.cyber .lesson-topbar .topbar-id {border-radius:0;border-color:var(--sign);color:var(--sign);background:var(--magenta-deep);}
+.observatory.cyber .lesson-nav,
+.observatory.cyber .lesson-nav [role=tablist] {border-radius:0;}
+.observatory.cyber .lesson-nav [role=tab] {border-radius:0!important;}
+.observatory.cyber .lesson-nav [role=tab][aria-selected=true],
+.observatory.cyber .lesson-nav [role=tab][data-state=active] {background:var(--tube)!important;color:#05050c!important;box-shadow:none!important;}
+.observatory.cyber .lesson-nav [role=tab][aria-selected=true] :is(.bi-zh,.bi-en,svg) {color:#05050c!important;}
+
+.observatory.cyber .reader .reader-cover.night-cover {
+  border:0;border-radius:0;background:#06050d;
+  clip-path:polygon(0 0,calc(100% - 24px) 0,100% 24px,100% 100%,24px 100%,0 calc(100% - 24px));
+}
+.observatory.cyber .reader-cover > .night-backdrop {filter:grayscale(1) contrast(1.1) brightness(.7);}
+.observatory.cyber .reader-cover.night-cover::after {
+  content:'';display:block;position:absolute;inset:0;width:auto;height:auto;margin:0;border:0;transform:none;z-index:0;pointer-events:none;mix-blend-mode:color;
+  background:linear-gradient(115deg,#2ee6ff,#7b3dff 55%,#ff3d9a);
+}
+.observatory.cyber .reader-cover > :not(.night-backdrop) {position:relative;z-index:1;}
+.observatory.cyber .reader-cover h1 .bi-en {font-family:var(--hud);font-weight:700;letter-spacing:0;}
+.observatory.cyber .reader-cover h1 .bi-zh {color:var(--tube);}
+.observatory.cyber .reader-domain {color:var(--tube);}
+.observatory.cyber .reader-order {border-radius:0;border-color:var(--sign);color:#ffd5e9;background:#2c0b1ecc;}
+.observatory.cyber .reader-meta > * {border-radius:0!important;}
+
+.observatory.cyber .chapter-index {--fill:var(--plate);}
+.observatory.cyber .chapter-index a {border-radius:0;}
+.observatory.cyber .chapter-index a:hover,.observatory.cyber .chapter-index a[aria-current] {color:var(--tube);}
+.observatory.cyber .objective,.observatory.cyber .takeaway {--fill:linear-gradient(120deg,var(--tube-deep),var(--plate) 60%);--line:color-mix(in srgb,var(--tube) 40%,var(--wire));border-left:0;}
+.observatory.cyber .field-case {--fill:var(--plate);}
+.observatory.cyber .reader .lab-env {--fill:var(--plate);}
+.observatory.cyber .reader .lab-steps li::marker {color:var(--sign);font-family:var(--hud);}
+
+.observatory.cyber .reader .quiz {--fill:var(--plate);--cut:16px;}
+.observatory.cyber .reader .options button {--fill:var(--plate-up);--cut:10px;}
+.observatory.cyber .reader .options button.selected {--line:var(--tube);--fill:linear-gradient(90deg,var(--tube-deep),var(--plate-up));}
+.observatory.cyber .reader .options button[data-result=wrong] {--line:var(--amber);--fill:linear-gradient(90deg,#2a2006,var(--plate-up));border:0;background-color:transparent;}
+.observatory.cyber .reader .options button[data-result=wrong] .answer-key {background:var(--amber);border-color:var(--amber);color:#1d1502;}
+.observatory.cyber .answer-key {border-radius:0;background:var(--void);border-color:var(--wire-hi);}
+.observatory.cyber .reader .options button[data-result=correct] .answer-key,
+.observatory.cyber .reader .options .selected .answer-key {background:var(--tube);border-color:var(--tube);color:#05050c;}
+
+.observatory.cyber .reader .resource-link {--fill:var(--plate);}
+.observatory.cyber .reader-end {--fill:var(--plate);--cut:14px;}
+
+/* Terminal panels read like a green-screen's cyan cousin. */
+.observatory.cyber :is(.command-panel,.pt-config) {border-radius:0;border-color:var(--wire-hi);}
+.observatory.cyber .command-toolbar {background:var(--plate-hi);border-radius:0;}
+.observatory.cyber :is(.command-panel,.pt-config) pre {background:#04030a;color:#bff8ff;border-radius:0;}
+
+/* ---------- Packet Tracer labs ------------------------------------------------------ */
+.observatory.cyber .pt-guide .pt-panel {--fill:var(--plate);--cut:18px;}
+.observatory.cyber .pt-lab-picker button {--fill:var(--plate);--cut:10px;}
+.observatory.cyber .pt-lab-picker button[aria-current],.observatory.cyber .pt-lab-picker button[aria-pressed=true],.observatory.cyber .pt-lab-picker button.active {--line:var(--sign);--fill:linear-gradient(90deg,var(--magenta-deep),var(--plate));}
+.observatory.cyber :is(.pt-intro.section-cover,.library-cover,.role-cover,.section-cover) {
+  border-radius:0;border:0;
+  clip-path:polygon(0 0,calc(100% - 24px) 0,100% 24px,100% 100%,24px 100%,0 calc(100% - 24px));
+}
+.observatory.cyber .section-cover > .night-backdrop {filter:grayscale(1) contrast(1.1) brightness(.75);}
+.observatory.cyber .section-cover::after {
+  content:'';display:block;position:absolute;inset:0;width:auto;height:auto;margin:0;border:0;transform:none;z-index:0;pointer-events:none;mix-blend-mode:color;
+  background:linear-gradient(115deg,#2ee6ff,#7b3dff 55%,#ff3d9a);
+}
+.observatory.cyber .section-cover > :not(.night-backdrop) {position:relative;z-index:1;}
+.observatory.cyber .section-cover h1 .bi-en,.observatory.cyber .section-cover h2 .bi-en {font-family:var(--hud);text-transform:uppercase;letter-spacing:0;}
+
+/* ---------- Roles, library ------------------------------------------------------------ */
+.observatory.cyber .compare-grid section {--fill:linear-gradient(160deg,var(--plate-up),var(--plate) 65%);--cut:18px;}
+.observatory.cyber .compare-grid .role-hardware {--fill:radial-gradient(ellipse,#1c1838,#0b0a16 75%);}
+.observatory.cyber .reference-card {--fill:linear-gradient(160deg,var(--plate-up),var(--plate) 65%);}
+.observatory.cyber .shelf-switch {border:0;background:none;gap:.5rem;}
+.observatory.cyber .shelf-switch button {--fill:var(--plate);--cut:10px;color:var(--ink-soft);}
+.observatory.cyber .shelf-switch button[aria-pressed=true],.observatory.cyber .shelf-switch button[aria-selected=true] {--fill:var(--tube);--line:var(--tube);color:#05050c;}
+.observatory.cyber .shelf-switch button:is([aria-pressed=true],[aria-selected=true]) :is(.bi-en,.bi-zh,svg) {color:#05050c;}
+
+/* ---------- Footer ---------------------------------------------------------------------- */
+.observatory.cyber .page-footer {--fill:var(--plate);--cut:18px;margin-top:3rem;}
+.observatory.cyber .page-footer strong {font-family:var(--hud);text-transform:uppercase;letter-spacing:.04em;}
+.observatory.cyber .page-footer nav button:hover .bi-en {color:var(--tube);}
+
+/* ---------- Inspection bay: hardware, request trace, work questions ------------------ */
+.observatory.cyber .main {
+  --bench-accent:var(--tube); --bench-tint:var(--tube-deep); --bench-line:var(--wire); --bench-text:var(--ink);
+  --bench-muted:var(--dim); --bench-panel:var(--plate); --bench-panel-raised:var(--plate-up); --bench-bg:var(--void);
+  --console-rule:var(--wire); --console-ink:var(--ink);
+}
+.observatory.cyber :is(.inspection-bay .device-inspector,.inspection-bay .path-diagram,.inspection-bay .field-index,.main .study-lab) {
+  border:0;border-radius:0;box-shadow:inset 0 0 0 1px var(--wire);background:var(--plate);
+}
+.observatory.cyber .device-inspector::before,.observatory.cyber .device-inspector::after {border-radius:0;border-color:var(--sign);width:22px;height:22px;}
+.observatory.cyber .inspection-bay .device-inspector {background:radial-gradient(ellipse at 50% 40%,#1b1640,var(--plate) 70%);}
+.observatory.cyber .inspector-head strong,.observatory.cyber .inspection-bay :is(.path-diagram figcaption,.field-index h2) {font-family:var(--hud);font-weight:600;letter-spacing:.02em;}
+.observatory.cyber .inspection-bay :is(.path-diagram figcaption,.field-index h2) {background:var(--plate-up);border-color:var(--wire);}
+.observatory.cyber .inspector-modes button {border-radius:0!important;background:var(--void);border-color:var(--wire-hi);}
+.observatory.cyber .inspector-modes button[aria-pressed=true] {background:var(--tube);color:#05050c;border-color:var(--tube);}
+.observatory.cyber .device-inspector .inspector-caption {background:linear-gradient(90deg,var(--tube-deep),transparent);border-left:2px solid var(--tube);}
+.observatory.cyber .pin-label {border-radius:0;background:#07060f;border-color:var(--sign);color:#ffe0ef;font-family:var(--hud);}
+.observatory.cyber .inspection-bay .signal-reading {background:var(--void);border-left:2px solid var(--tube);}
+.observatory.cyber .path-stop button {border-radius:0;}
+.observatory.cyber .path-stop button[aria-pressed=true] {outline-color:var(--sign);}
+.observatory.cyber .field-links button {border-color:var(--wire);}
+.observatory.cyber .field-links button:hover {background:var(--plate-up);box-shadow:inset 2px 0 var(--tube);}
+.observatory.cyber .field-links .field-topic-icon {color:var(--sign);}
+.observatory.cyber .main .study-lab {box-shadow:inset 0 0 0 1px var(--wire),inset 3px 0 0 var(--amber);background:linear-gradient(90deg,#211b05,var(--plate) 45%);}
+.observatory.cyber .main .study-lab > svg {color:var(--amber);}
+.observatory.cyber .main .study-lab strong .bi-en {font-family:var(--hud);}
+
+/* ---------- Reader details ------------------------------------------------------------ */
+.observatory.cyber .chapter-index strong .bi-en {font-family:var(--hud);color:var(--sign);}
+.observatory.cyber .chapter-index a {border-top-color:var(--wire);}
+.observatory.cyber .chapter-index a[aria-current] {background:linear-gradient(90deg,var(--tube-deep),transparent);box-shadow:inset 2px 0 var(--tube);}
+.observatory.cyber .reader .field-case .case-label {color:var(--sign);}
+.observatory.cyber .reader .case-evidence {--fill:var(--void);--cut:8px;padding:.9rem 1rem;}
+.observatory.cyber .reader details {border-radius:0;border-color:var(--wire-hi);background:var(--void);}
+.observatory.cyber .reader details summary {color:var(--tube);font-family:var(--hud);}
+.observatory.cyber .objective > span .bi-en,.observatory.cyber .takeaway > b .bi-en {font-family:var(--hud);color:var(--tube);}
+.observatory.cyber .reader .lesson-figure {border-radius:0;background:var(--plate-up);border-color:var(--wire-hi);}
+.observatory.cyber .reader .lesson-figure > header {font-family:var(--hud);}
+.observatory.cyber .reader .lesson-figure img,
+.observatory.cyber .reader .lesson-figure svg {border-radius:0;}
+.observatory.cyber .reader .lesson-section h2 .bi-en {font-family:var(--hud);}
+.observatory.cyber .reference-heading .bi-en {font-family:var(--hud);text-transform:uppercase;letter-spacing:.03em;}
+.observatory.cyber .reader-meta > * {background:#07060fcc;border-color:var(--wire-hi);}
+
+/* ---------- Packet Tracer step cards ------------------------------------------------------ */
+.observatory.cyber .pt-lab-picker button.active {--line:var(--sign);--fill:linear-gradient(90deg,var(--magenta-deep),var(--plate) 80%);}
+.observatory.cyber .pt-lab-picker button.active .bi-en {color:#fff;}
+.observatory.cyber .lab-step-meter i,.observatory.cyber .lab-step-meter span {border-radius:0;}
+.observatory.cyber .main .pt-step-card {border-radius:0;border:0;border-left:2px solid var(--wire-hi);background:var(--plate);box-shadow:inset 0 0 0 1px var(--wire);}
+.observatory.cyber .main .pt-step-card.done {border-left-color:var(--tube);}
+.observatory.cyber .pt-step-number {border-radius:0;font-family:var(--hud);background:var(--void);border-color:var(--tube);color:var(--tube);
+  clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));}
+.observatory.cyber .pt-step-card.done .pt-step-number {background:var(--tube);color:#05050c;}
+.observatory.cyber .pt-step-content h4 .bi-en {font-family:var(--hud);}
+.observatory.cyber .pt-step-expect,.observatory.cyber .pt-principle {border-radius:0;border:0;background:var(--void);box-shadow:inset 2px 0 var(--tube),inset 0 0 0 1px var(--wire);}
+.observatory.cyber .pt-step-expect strong .bi-en,.observatory.cyber .pt-principle strong .bi-en {font-family:var(--hud);color:var(--tube);}
+.observatory.cyber .pt-real-shot,.observatory.cyber .pt-real-gallery figure,.observatory.cyber .pt-real-shot img {border-radius:0;}
+.observatory.cyber .pt-real-shot {background:var(--void);border-color:var(--wire);}
+.observatory.cyber .pt-challenge,.observatory.cyber .pt-finish {border-radius:0;}
+.observatory.cyber .pt-table-wrap table {border-radius:0;}
+.observatory.cyber .pt-table-wrap th {background:var(--plate-hi);font-family:var(--hud);}
+.observatory.cyber .pt-panel-heading .overline,.observatory.cyber .pt-intro .overline {color:var(--sign);}
+.observatory.cyber .pt-panel-heading h2 .bi-en {font-family:var(--hud);}
+.observatory.cyber .pt-panel-heading .pt-muted,.observatory.cyber .pt-panel-heading > span {border-radius:0;}
+
+/* ---------- Role cover title: never break inside a word ---------------------------------- */
+.observatory.cyber .section-cover h1 .bi-en,.observatory.cyber .section-cover h2 .bi-en {overflow-wrap:normal;word-break:normal;hyphens:none;}
+.observatory.cyber .role-cover h1 .bi-en,.observatory.cyber .role-cover h2 .bi-en {font-size:clamp(2.1rem,3.4vw,3.3rem);line-height:1;}
+.observatory.cyber .role-comparison .role-collab h2 .bi-en {font-family:var(--hud);}
+.observatory.cyber .compare-grid section h2 .bi-en,.observatory.cyber .compare-grid section h3 .bi-en {font-family:var(--hud);}
+
+/* ---------- Quiz feedback, empty states -------------------------------------------------- */
+.observatory.cyber .reader .feedback {border-radius:0;border:0;background:linear-gradient(90deg,#2a2006,var(--plate) 70%);box-shadow:inset 3px 0 var(--amber),inset 0 0 0 1px var(--wire);}
+.observatory.cyber .reader .feedback.correct {background:linear-gradient(90deg,var(--tube-deep),var(--plate) 70%);box-shadow:inset 3px 0 var(--tube),inset 0 0 0 1px var(--wire);}
+.observatory.cyber .reader .feedback b .bi-en {font-family:var(--hud);color:var(--amber);}
+.observatory.cyber .reader .feedback.correct b .bi-en,.observatory.cyber .reader .feedback.correct b .bi-zh {color:var(--tube);}
+.observatory.cyber .reader .feedback b .bi-zh {color:var(--amber);}
+.observatory.cyber .catalog-empty {border-radius:0;border-color:var(--wire-hi);background:var(--plate);}
+.observatory.cyber .catalog-empty svg {color:var(--sign);}
+
+/* Covers on phones: the photo sits behind all the text, so dim it further. */
+@media(max-width:820px) {
+  .observatory.cyber :is(.reader-cover,.section-cover) > .night-backdrop {filter:grayscale(1) contrast(1.05) brightness(.42);}
+  .observatory.cyber :is(.reader-cover,.section-cover).night-cover::after,.observatory.cyber .section-cover::after {opacity:.7;}
+}

@@ -199,7 +199,7 @@ export default function Home() {
     ? selectedTrack[selectedTrack.findIndex(lesson => lesson.id === selected.id) + 1]
     : undefined;
 
-  return <div className="observatory">
+  return <div className="observatory cyber">
     <header className="global-header">
       <button type="button" className="wordmark" onClick={() => navigate('courses')} aria-label="Engineer Path · 学习首页"><Network aria-hidden="true"/>Engineer Path</button>
       <nav aria-label="Site navigation / 网站导航" className="global-sections" style={{'--destination': Object.keys(views).indexOf(view)} as React.CSSProperties}>
@@ -238,6 +238,7 @@ export default function Home() {
               <TabsContent value={track}>
                 <header className="atlas-cover night-cover">
                   <NightBackdrop track={track} scene="orbit"/>
+                  <div className="neon-sign" aria-hidden="true"><span>{track === 'network' ? '网络' : '系统'}</span><span>工程</span></div>
                   <div className="atlas-title">
                     <h1><span lang="en" className="bi-en orbital-title">{track === 'network' ? 'Network' : 'Systems'} <em>Engineering</em></span>
                       <span lang="zh-CN" className="bi-zh">{track === 'network' ? '网络工程学习台' : '系统工程学习台'}</span></h1>
@@ -307,7 +308,7 @@ export default function Home() {
                   <p><B en={stageEnglish[stage.key].description} zh={stage.description} /></p>
                 </div>
                 <div className="lesson-grid">
-                  {results.filter(lesson => lesson.stage === stage.key).map(lesson => <button type="button" className="lesson-card catalog-card" key={lesson.id} onClick={() => openLesson(lesson)}>
+                  {results.filter(lesson => lesson.stage === stage.key).map(lesson => <button type="button" className="lesson-card catalog-card" key={lesson.id} data-complete={progress.completed.includes(lesson.id) || undefined} onClick={() => openLesson(lesson)}>
                     <div className="catalog-card-meta">
                       <span className="lesson-order" title={`Lesson ${stagePosition(lesson).index} of ${stagePosition(lesson).total} in this stage / 本阶段第 ${stagePosition(lesson).index} 课，共 ${stagePosition(lesson).total} 课`}>
                         <span className="order-full"><span lang="en">Lesson {stagePosition(lesson).index}</span> · <span lang="zh-CN">第 {stagePosition(lesson).index} 课</span></span>

@@ -1,13 +1,20 @@
 import type { Metadata } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import { Chakra_Petch, Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import './workbench.css';
 import './observatory.css';
 import './flight-controls.css';
 import './polish.css';
+import './cyber.css';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
+  subsets: ['latin'],
+});
+
+const chakraPetch = Chakra_Petch({
+  variable: '--font-cyber',
+  weight: ['500', '600', '700'],
   subsets: ['latin'],
 });
 
@@ -29,7 +36,7 @@ export default function RootLayout({
   return (
     <html lang="zh-CN">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${chakraPetch.variable} antialiased`}
       >
         {children}
       </body>

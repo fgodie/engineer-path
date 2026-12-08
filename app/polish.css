@@ -125,3 +125,17 @@
 .observatory .page-footer .back-to-top .bi {text-align:left;}
 .observatory .page-footer .back-to-top svg {flex-shrink:0;}
 @media(max-width:620px) {.observatory .page-footer nav .bi {text-align:center;}}
+
+/* ---------- Lesson order within a stage ---------- */
+/* IDs such as N16 were added later, so cards also show their place in the stage. */
+.observatory .catalog-card .catalog-card-meta {gap:.5rem;}
+.lesson-order {display:inline-flex;align-items:center;color:var(--ui-copy);font:600 .78rem/1.4 var(--font-geist-sans),sans-serif;white-space:nowrap;}
+.lesson-order .order-short {display:none;}
+.observatory .course-catalog[data-layout=cards] .catalog-card-meta {justify-content:flex-start;}
+.observatory .course-catalog[data-layout=cards] .catalog-card-meta .lesson-order {order:-1;}
+.observatory .course-catalog[data-layout=cards] .catalog-card-meta .visual-chip {margin-left:auto;}
+.observatory .catalog-card .lesson-number {color:var(--ui-muted);}
+.observatory .course-catalog[data-layout=list] .lesson-order .order-full {display:none;}
+.observatory .course-catalog[data-layout=list] .lesson-order .order-short {display:inline;font:600 1rem/1 var(--font-geist-mono),monospace;color:var(--instrument);}
+.observatory .course-catalog[data-layout=list] .catalog-card-meta .visual-chip {display:none;}
+.reader-order {padding:.15rem .5rem;border:1px solid #4a5d72;border-radius:5px;color:var(--ui-copy);font:500 .74rem/1.4 var(--font-geist-sans),sans-serif;}

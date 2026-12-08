@@ -79,6 +79,12 @@ function changeScreen(update: () => void) {
   }
 }
 
+// Position of a lesson within its own stage and track, so out-of-sequence IDs (N01, N16, N02…) still read in order.
+function stagePosition(lesson: Lesson) {
+  const scope = lessons.filter(item => item.track === lesson.track && item.stage === lesson.stage);
+  return { index: scope.findIndex(item => item.id === lesson.id) + 1, total: scope.length };
+}
+
 function searchText(value: string) {
   return value.normalize('NFKC').toLocaleLowerCase('en');
 }
@@ -303,6 +309,10 @@ export default function Home() {
                 <div className="lesson-grid">
                   {results.filter(lesson => lesson.stage === stage.key).map(lesson => <button type="button" className="lesson-card catalog-card" key={lesson.id} onClick={() => openLesson(lesson)}>
                     <div className="catalog-card-meta">
+                      <span className="lesson-order" title={`Lesson ${stagePosition(lesson).index} of ${stagePosition(lesson).total} in this stage / 本阶段第 ${stagePosition(lesson).index} 课，共 ${stagePosition(lesson).total} 课`}>
+                        <span className="order-full"><span lang="en">Lesson {stagePosition(lesson).index}</span> · <span lang="zh-CN">第 {stagePosition(lesson).index} 课</span></span>
+                        <span className="order-short" aria-hidden="true">{String(stagePosition(lesson).index).padStart(2, '0')}</span>
+                      </span>
                       <span className="lesson-number">{lesson.id.toUpperCase()}</span>
                       {(lessonDiagrams[lesson.id] || hasFoundationVisual(lesson.id)) && <span className="visual-chip"><Images size={13} aria-hidden="true"/>Diagram · 图解</span>}
                     </div>
@@ -426,7 +436,7 @@ function LessonView({ lesson: l, parentLesson, onOpenLesson, onBack, backToPacke
   </Topbar>
   <div className="workspace"><article className="reader">
   <button className="back" onClick={onBack}><ChevronLeft size={16}/><B en={parentLesson ? 'Return to '+parentLesson.en : backToPacket ? 'Back to Packet Tracer labs' : 'Back to learning path'} zh={parentLesson ? '返回原课 · '+parentLesson.title : backToPacket ? '返回 Packet Tracer 实验' : '返回学习路径'}/></button>
-  <div className="reader-cover night-cover"><NightBackdrop track={l.track} scene="orbit"/><p className="reader-domain">{l.track === 'network' ? <Network size={17} aria-hidden="true"/> : <Server size={17} aria-hidden="true"/>}<span>{l.id.toUpperCase()}</span><B en={stageNames[l.stage]} zh={stages.find(stage => stage.key === l.stage)?.name ?? l.stage}/></p><h1><B en={l.en} zh={l.title}/></h1><p className="reader-summary"><B en={e.summary} zh={l.summary}/></p><div className="reader-meta"><span><Clock3 size={15}/>{l.minutes} MIN</span><span><FlaskConical size={15}/>HANDS-ON LAB / 动手实验</span>{(lessonDiagrams[l.id] || hasFoundationVisual(l.id)) && <span><Images size={15}/>VISUAL GUIDE / 图解</span>}</div></div>
+  <div className="reader-cover night-cover"><NightBackdrop track={l.track} scene="orbit"/><p className="reader-domain">{l.track === 'network' ? <Network size={17} aria-hidden="true"/> : <Server size={17} aria-hidden="true"/>}<span>{l.id.toUpperCase()}</span><B en={stageNames[l.stage]} zh={stages.find(stage => stage.key === l.stage)?.name ?? l.stage}/><span className="reader-order">Lesson {stagePosition(l).index} of {stagePosition(l).total} · 第 {stagePosition(l).index} / {stagePosition(l).total} 课</span></p><h1><B en={l.en} zh={l.title}/></h1><p className="reader-summary"><B en={e.summary} zh={l.summary}/></p><div className="reader-meta"><span><Clock3 size={15}/>{l.minutes} MIN</span><span><FlaskConical size={15}/>HANDS-ON LAB / 动手实验</span>{(lessonDiagrams[l.id] || hasFoundationVisual(l.id)) && <span><Images size={15}/>VISUAL GUIDE / 图解</span>}</div></div>
   <div ref={panelsRef} className="lesson-panels">
    <TabsContent value="read" className="reading-spread">
     <nav className="chapter-index" aria-label="On this page / 本课目录">

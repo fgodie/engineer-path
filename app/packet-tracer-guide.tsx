@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { ArrowDownToLine, ArrowRight, ArrowUpRight, Check, Circle, Clock3, FlaskConical, RotateCcw } from 'lucide-react';
 import { packetTracerLabs, type Pair } from './packet-tracer-labs';
 import { CommandPanel } from './command-panel';
+import { PacketField } from './packet-field';
 import { NightBackdrop } from './night-backdrop';
 import { PacketStepVisual, PacketTopology, SimulationVisual } from './packet-tracer-visuals';
 
@@ -80,7 +81,7 @@ export function PacketTracerGuide({ initialLabId, onOpenLesson }: { initialLabId
   }
 
   return <article className="pt-guide">
-    <header className="pt-intro section-cover"><NightBackdrop track="network"/>
+    <header className="pt-intro section-cover"><NightBackdrop track="network"/><PacketField track="network" variant="cover"/>
       <p className="overline">PACKET TRACER / 动手学习</p>
       <h1><B value={{ en: 'See the packet. Build the network.', zh: '看见数据包，亲手搭建网络。' }} /></h1>
       <p><B value={{ en: 'Three guided labs connect the ideas in this site to Cisco Packet Tracer. Build each topology in the desktop app, observe the traffic, then explain the result.', zh: '三个循序渐进的实验，把本站原理讲解与 Cisco Packet Tracer 连接起来。在电脑软件中搭建拓扑、观察流量，再解释结果。' }} /></p>

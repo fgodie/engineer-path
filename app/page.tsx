@@ -12,6 +12,8 @@ import { addFoundations, foundationEnglish, resources } from './foundations';
 import { fieldCases } from './field-cases';
 import { CommandPanel } from './command-panel';
 import { NightBackdrop } from './night-backdrop';
+import { PacketField } from './packet-field';
+import { Spotlight } from './spotlight';
 import { DeviceInspector } from './device-inspector';
 import { PathDiagram } from './path-diagram';
 import { LessonFigure } from './lesson-figure';
@@ -45,7 +47,7 @@ function B({ en, zh }: { en: string; zh: string }) {
 
 function HardwareBackdrop({ track }: { track: 'network' | 'system' }) {
   const base = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
-  return <img className="hardware-backdrop" src={`${base}/hardware/${track}-cutaway.jpg`} alt="" fetchPriority="high" />;
+  return <img className="hardware-backdrop" src={`${base}/hardware/${track}-cutaway.webp`} alt="" fetchPriority="high" />;
 }
 
 function commandText(text: string) {
@@ -217,7 +219,7 @@ export default function Home() {
     ? selectedTrack[selectedTrack.findIndex(lesson => lesson.id === selected.id) + 1]
     : undefined;
 
-  return <div className="observatory cyber">
+  return <div className="observatory cyber"><Spotlight/>
     <header className="global-header">
       <button type="button" className="wordmark" onClick={() => navigate('courses')} aria-label="Engineer Path · 学习首页"><Network aria-hidden="true"/>Engineer Path</button>
       <nav aria-label="Site navigation / 网站导航" className="global-sections" style={{'--destination': Object.keys(views).indexOf(view)} as React.CSSProperties}>
@@ -256,6 +258,7 @@ export default function Home() {
               <TabsContent value={track}>
                 <header className="atlas-cover night-cover">
                   <NightBackdrop track={track} scene="orbit"/>
+                  <PacketField key={track} track={track}/>
                   <div className="neon-sign" aria-hidden="true"><span>{track === 'network' ? '网络' : '系统'}</span><span>工程</span></div>
                   <div className="atlas-title">
                     <h1><span lang="en" className="bi-en orbital-title">{track === 'network' ? 'Network' : 'Systems'} <em>Engineering</em></span>
@@ -462,7 +465,7 @@ function LessonView({ lesson: l, parentLesson, onOpenLesson, onBack, backToPacke
   </Topbar>
   <div className="workspace"><article className="reader">
   <button className="back" onClick={onBack}><ChevronLeft size={16}/><B en={parentLesson ? 'Return to '+parentLesson.en : backToPacket ? 'Back to Packet Tracer labs' : 'Back to learning path'} zh={parentLesson ? '返回原课 · '+parentLesson.title : backToPacket ? '返回 Packet Tracer 实验' : '返回学习路径'}/></button>
-  <div className="reader-cover night-cover"><NightBackdrop track={l.track} scene="orbit"/><p className="reader-domain">{l.track === 'network' ? <Network size={17} aria-hidden="true"/> : <Server size={17} aria-hidden="true"/>}<span>{l.id.toUpperCase()}</span><B en={stageNames[l.stage]} zh={stages.find(stage => stage.key === l.stage)?.name ?? l.stage}/><span className="reader-order">Lesson {stagePosition(l).index} of {stagePosition(l).total} · 第 {stagePosition(l).index} / {stagePosition(l).total} 课</span></p><h1><B en={l.en} zh={l.title}/></h1><p className="reader-summary"><B en={e.summary} zh={l.summary}/></p><div className="reader-meta"><span><Clock3 size={15}/>{l.minutes} MIN</span><span><FlaskConical size={15}/>HANDS-ON LAB / 动手实验</span>{(lessonDiagrams[l.id] || hasFoundationVisual(l.id)) && <span><Images size={15}/>VISUAL GUIDE / 图解</span>}</div></div>
+  <div className="reader-cover night-cover"><NightBackdrop track={l.track} scene="orbit"/><PacketField track={l.track} variant="cover"/><p className="reader-domain">{l.track === 'network' ? <Network size={17} aria-hidden="true"/> : <Server size={17} aria-hidden="true"/>}<span>{l.id.toUpperCase()}</span><B en={stageNames[l.stage]} zh={stages.find(stage => stage.key === l.stage)?.name ?? l.stage}/><span className="reader-order">Lesson {stagePosition(l).index} of {stagePosition(l).total} · 第 {stagePosition(l).index} / {stagePosition(l).total} 课</span></p><h1><B en={l.en} zh={l.title}/></h1><p className="reader-summary"><B en={e.summary} zh={l.summary}/></p><div className="reader-meta"><span><Clock3 size={15}/>{l.minutes} MIN</span><span><FlaskConical size={15}/>HANDS-ON LAB / 动手实验</span>{(lessonDiagrams[l.id] || hasFoundationVisual(l.id)) && <span><Images size={15}/>VISUAL GUIDE / 图解</span>}</div></div>
   <div ref={panelsRef} className="lesson-panels">
    <TabsContent value="read" className="reading-spread">
     <nav className="chapter-index" aria-label="On this page / 本课目录">
@@ -551,7 +554,7 @@ function LessonView({ lesson: l, parentLesson, onOpenLesson, onBack, backToPacke
   </article></div>
  </Tabs>;
 }
-function Compare({ onStart }: { onStart: (track: Track) => void }){return <article className="reader role-comparison"><header className="section-cover role-cover"><NightBackdrop track="network" scene="orbit"/><h1><B en="Two roles, one shared foundation." zh="两种方向，一套共同基础。"/></h1><p className="reader-summary"><B en="Network engineers make connectivity reliable. Systems engineers make compute, identity and services reliable. Responsibilities vary by company and team." zh="Network Engineer 让连接可靠；System Engineer 让计算、身份与服务可靠。具体职责会随公司与团队而变化。"/></p></header><div className="compare-grid"><section><div className="role-hardware"><HardwareBackdrop track="network"/></div><Network/><h2><B en="Network Engineer" zh="网络工程师"/></h2><p><B en="Focus on how data reaches its destination." zh="关注数据如何抵达目标。"/></p><ul><li><B en="Switching, routing, wireless and WANs" zh="交换、路由、无线与广域网"/></li><li><B en="Network segmentation, perimeter security and VPNs" zh="网络分段、边界安全、VPN"/></li><li><B en="Troubleshooting packet loss, latency, routing and links" zh="丢包、延迟、路由与链路排障"/></li><li><B en="Network automation and architecture" zh="网络自动化与架构设计"/></li></ul><button type="button" className="study-button role-start" onClick={()=>onStart('network')}><B en="Start the network track" zh="开始网络方向"/><ArrowRight size={16} aria-hidden="true"/></button></section><section><div className="role-hardware"><HardwareBackdrop track="system"/></div><Server/><h2><B en="System Engineer" zh="系统工程师"/></h2><p><B en="Focus on how services keep running." zh="关注服务如何持续运行。"/></p><ul><li><B en="Windows / Linux and patch management" zh="Windows / Linux 与补丁管理"/></li><li><B en="AD, permissions, virtualization and storage" zh="AD、权限、虚拟化与存储"/></li><li><B en="Backup, monitoring, high availability and disaster recovery" zh="备份、监控、高可用与灾难恢复"/></li><li><B en="Scripting, configuration management and infrastructure as code" zh="脚本、配置管理与基础设施即代码"/></li></ul><button type="button" className="study-button role-start" onClick={()=>onStart('system')}><B en="Start the system track" zh="开始系统方向"/><ArrowRight size={16} aria-hidden="true"/></button></section></div><div className="objective"><span><B en="Shared foundations" zh="共同基础"/></span><p><B en="TCP/IP, DNS, DHCP, security fundamentals, log analysis, scripting, change management and layered troubleshooting. Start with networking fundamentals before choosing a primary track." zh="TCP/IP、DNS、DHCP、基础安全、日志分析、脚本、变更管理与分层排障。建议先学完网络基础，再选择主要方向。"/></p></div><section className="role-collab"><h2><B en="How do both roles investigate an inaccessible website?" zh="遇到“网站打不开”，如何协作？"/></h2><p className="body-copy"><B en="The network team checks routes, links, firewalls and port connectivity. The systems team checks DNS records, service listeners, certificates, application logs and resources. Both use a shared timeline and packet-capture evidence instead of drawing conclusions from ping alone." zh="网络侧检查路由、链路、防火墙与端口连通性；系统侧检查 DNS 记录、服务监听、证书、应用日志与资源。两边用同一时间线和抓包证据定位故障，避免只凭 ping 结果下结论。"/></p></section></article>}
+function Compare({ onStart }: { onStart: (track: Track) => void }){return <article className="reader role-comparison"><header className="section-cover role-cover"><NightBackdrop track="network" scene="orbit"/><PacketField track="network" variant="cover"/><h1><B en="Two roles, one shared foundation." zh="两种方向，一套共同基础。"/></h1><p className="reader-summary"><B en="Network engineers make connectivity reliable. Systems engineers make compute, identity and services reliable. Responsibilities vary by company and team." zh="Network Engineer 让连接可靠；System Engineer 让计算、身份与服务可靠。具体职责会随公司与团队而变化。"/></p></header><div className="compare-grid"><section><div className="role-hardware"><HardwareBackdrop track="network"/></div><Network/><h2><B en="Network Engineer" zh="网络工程师"/></h2><p><B en="Focus on how data reaches its destination." zh="关注数据如何抵达目标。"/></p><ul><li><B en="Switching, routing, wireless and WANs" zh="交换、路由、无线与广域网"/></li><li><B en="Network segmentation, perimeter security and VPNs" zh="网络分段、边界安全、VPN"/></li><li><B en="Troubleshooting packet loss, latency, routing and links" zh="丢包、延迟、路由与链路排障"/></li><li><B en="Network automation and architecture" zh="网络自动化与架构设计"/></li></ul><button type="button" className="study-button role-start" onClick={()=>onStart('network')}><B en="Start the network track" zh="开始网络方向"/><ArrowRight size={16} aria-hidden="true"/></button></section><section><div className="role-hardware"><HardwareBackdrop track="system"/></div><Server/><h2><B en="System Engineer" zh="系统工程师"/></h2><p><B en="Focus on how services keep running." zh="关注服务如何持续运行。"/></p><ul><li><B en="Windows / Linux and patch management" zh="Windows / Linux 与补丁管理"/></li><li><B en="AD, permissions, virtualization and storage" zh="AD、权限、虚拟化与存储"/></li><li><B en="Backup, monitoring, high availability and disaster recovery" zh="备份、监控、高可用与灾难恢复"/></li><li><B en="Scripting, configuration management and infrastructure as code" zh="脚本、配置管理与基础设施即代码"/></li></ul><button type="button" className="study-button role-start" onClick={()=>onStart('system')}><B en="Start the system track" zh="开始系统方向"/><ArrowRight size={16} aria-hidden="true"/></button></section></div><div className="objective"><span><B en="Shared foundations" zh="共同基础"/></span><p><B en="TCP/IP, DNS, DHCP, security fundamentals, log analysis, scripting, change management and layered troubleshooting. Start with networking fundamentals before choosing a primary track." zh="TCP/IP、DNS、DHCP、基础安全、日志分析、脚本、变更管理与分层排障。建议先学完网络基础，再选择主要方向。"/></p></div><section className="role-collab"><h2><B en="How do both roles investigate an inaccessible website?" zh="遇到“网站打不开”，如何协作？"/></h2><p className="body-copy"><B en="The network team checks routes, links, firewalls and port connectivity. The systems team checks DNS records, service listeners, certificates, application logs and resources. Both use a shared timeline and packet-capture evidence instead of drawing conclusions from ping alone." zh="网络侧检查路由、链路、防火墙与端口连通性；系统侧检查 DNS 记录、服务监听、证书、应用日志与资源。两边用同一时间线和抓包证据定位故障，避免只凭 ping 结果下结论。"/></p></section></article>}
 function Resources() {
   const [shelf,setShelf] = useState<'guides'|'readings'>('guides');
   const [filter,setFilter] = useState('');
@@ -562,7 +565,7 @@ function Resources() {
     .filter(source => !curated.some(resource => resource.url === source.url))
     .filter(source => matches([source.title, referenceTitles[source.title], source.url]));
   return <article className="reader reference-library">
-    <header className="section-cover library-cover"><NightBackdrop track="system" scene="orbit"/><h1><B en="Reference library" zh="学习资料库" /></h1></header>
+    <header className="section-cover library-cover"><NightBackdrop track="system" scene="orbit"/><PacketField track="system" variant="cover"/><h1><B en="Reference library" zh="学习资料库" /></h1></header>
     <label className="library-search"><Search size={18}/><span className="sr-only">Find a reference / 查找资料</span><input type="search" placeholder="Find a reference / 查找资料" value={filter} onChange={event=>setFilter(event.target.value)}/></label>
     {!filter.trim() && <div className="shelf-switch" role="group" aria-label="Resource collections / 资料分类">
       <button aria-pressed={shelf==='guides'} onClick={()=>setShelf('guides')}><BookOpen size={18}/><B en="Recommended guides" zh="推荐先读"/><strong>{guides.length}</strong></button>

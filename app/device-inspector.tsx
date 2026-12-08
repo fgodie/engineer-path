@@ -61,7 +61,7 @@ export function DeviceInspector({ track }: { track: keyof typeof devices }) {
     </div>
     </header>
     <div className="inspector-scene" key={view}>
-      <img className="inspector-image" src={`${base}/hardware/${track}-${view}.jpg`} alt={device.title} width={1200} height={800} fetchPriority="high" />
+      <img className="inspector-image" src={`${base}/hardware/${track}-${view}.webp`} alt={device.title} width={1200} height={800} fetchPriority="high" />
       {cutaway && showTrace && <SignalTrace points={device.route}/>}
       {cutaway && device.parts.map((item, i) => <button type="button" key={item.label}
         className={`part-pin part-pin-${i}`} style={{left: `${item.x}%`, top: `${item.y}%`}}

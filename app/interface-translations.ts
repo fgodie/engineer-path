@@ -48,5 +48,8 @@ export const sourceChinese:Record<string,string>={
 'Microsoft Learn · Active Directory Certificate Services':'Microsoft Learn · Active Directory 证书服务',
 'Microsoft Learn · Failover Clustering':'Microsoft Learn · 故障转移群集',
 'HashiCorp · Terraform Introduction':'HashiCorp · Terraform 简介',
-'Prometheus · Overview':'Prometheus · 概述'
+'Prometheus · Overview':'Prometheus · 概述',
+'Cisco Meraki · Spanning Tree Protocol overview':'Cisco Meraki · 生成树协议概述',
+'Cisco · Configure and filter IP access lists':'Cisco · 配置并过滤 IP 访问控制列表',
+'Microsoft Learn · Group Policy overview':'Microsoft Learn · 组策略概述'
 };

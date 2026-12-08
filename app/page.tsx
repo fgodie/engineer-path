@@ -4,7 +4,7 @@ export const dynamic = 'force-static';
 
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { LayoutGrid, List, ArrowRight, ArrowUp, ArrowUpRight, ExternalLink, X, BookOpen, Cable, Clock, HardDrive, Radio, Check, ChevronLeft, Clock3, FlaskConical, Images, Layers, Network, Route, Search, Server } from 'lucide-react';
+import { LayoutGrid, List, ArrowRight, ArrowUp, ArrowUpRight, ExternalLink, X, BookOpen, Cable, Clock, HardDrive, Radio, Check, ChevronLeft, Clock3, FlaskConical, Images, Layers, Lightbulb, Network, RotateCcw, Route, Search, Server, TriangleAlert } from 'lucide-react';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { lessons as originalLessons, stages, type Lesson } from './lessons';
 import { english as originalEnglish } from './english';
@@ -20,8 +20,26 @@ import { lessonDiagrams } from './lesson-diagrams';
 import { commandTranslations, stageEnglish, stageNames, sourceChinese } from './interface-translations';
 import { PacketTracerGuide } from './packet-tracer-guide';
 import { packetTracerLabForLesson, packetTracerLabs } from './packet-tracer-labs';
+import { teaching, type Bi } from './teaching';
+
+type QuizItem = { question: Bi; options: Bi[]; correct: number; explanation: Bi };
+
+// A stable per-question shuffle so the right answer is not always in the same position.
+function optionOrder(seed: string, count: number) {
+  let h = 2166136261;
+  for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  const order = Array.from({ length: count }, (_, i) => i);
+  for (let i = count - 1; i > 0; i--) {
+    h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0;
+    const j = h % (i + 1);
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
 
 function B({ en, zh }: { en: string; zh: string }) {
+  // Identical text in both languages (an address, a command) is shown once.
+  if (en === zh) return <span className="bi"><span className="bi-en">{en}</span></span>;
   return <span className="bi"><span lang="en" className="bi-en">{en}</span><span lang="zh-CN" className="bi-zh">{zh}</span></span>;
 }
 
@@ -394,8 +412,15 @@ function LessonView({ lesson: l, parentLesson, onOpenLesson, onBack, backToPacke
 }) {
  const [activeChapter,setActiveChapter] = useState(0);
  const [sectionTab,setSectionTab] = useState('read');
- const [answer,setAnswer]=useState<number|null>(null);
  const e=english[l.id];
+ const teach=teaching[l.id];
+ const quizItems:QuizItem[]=[
+   { question:{en:e.quiz.question,zh:l.quiz.question}, options:l.quiz.options.map((zh,i)=>({en:e.quiz.options[i],zh})), correct:l.quiz.correct, explanation:{en:e.quiz.explanation,zh:l.quiz.explanation} },
+   ...(teach?.quiz ?? []),
+ ];
+ const [answers,setAnswers]=useState<(number|null)[]>(()=>quizItems.map(()=>null));
+ const answeredCount=answers.filter(a=>a!==null).length;
+ const rightCount=answers.filter((a,i)=>a!==null&&a===quizItems[i].correct).length;
  const example=fieldCases[l.id];
  const review=lessons.find(item => item.id === example.review);
  const packetLab=packetTracerLabForLesson(l.id === 'n13' ? 'n01' : l.id);
@@ -457,7 +482,22 @@ function LessonView({ lesson: l, parentLesson, onOpenLesson, onBack, backToPacke
       </button>}
     </section>
     <div className="objective"><span><B en="By the end of this lesson, you can" zh="学完这一课，你能够"/></span><p><B en={e.objective} zh={l.objective}/></p></div>
+    {teach && <aside className="teach-analogy" aria-label="Analogy / 打个比方">
+      <span className="teach-label"><Lightbulb size={18} aria-hidden="true"/><B en="Think of it like this" zh="打个比方"/></span>
+      <p><B en={teach.analogy.en} zh={teach.analogy.zh}/></p>
+    </aside>}
+    {teach && <section className="teach-terms" aria-labelledby={`terms-${l.id}`}>
+      <h2 id={`terms-${l.id}`}><B en="Key terms" zh="关键术语"/></h2>
+      <dl>{teach.terms.map(item=><div key={item.term.en}><dt><B en={item.term.en} zh={item.term.zh}/></dt><dd><B en={item.def.en} zh={item.def.zh}/></dd></div>)}</dl>
+    </section>}
     {l.sections.map((section,i)=><section className="lesson-section" id={`chapter-${i}`} key={section.heading}><h2><B en={e.sections[i].heading} zh={section.heading}/></h2><p><B en={e.sections[i].body} zh={section.body}/></p><LessonFigure lessonId={l.id} section={i}/><FoundationVisual lessonId={l.id} section={i}/></section>)}
+    {teach && <section className="teach-mistakes" aria-labelledby={`mistakes-${l.id}`}>
+      <h2 id={`mistakes-${l.id}`}><TriangleAlert size={20} aria-hidden="true"/><B en="Common mistakes" zh="常见误区"/></h2>
+      <ul>{teach.mistakes.map(item=><li key={item.myth.en}>
+        <p className="teach-myth"><X size={16} aria-hidden="true"/><span className="sr-only">Mistake / 误区：</span><B en={item.myth.en} zh={item.myth.zh}/></p>
+        <p className="teach-fact"><Check size={16} aria-hidden="true"/><span className="sr-only">Correct / 正确：</span><B en={item.fact.en} zh={item.fact.zh}/></p>
+      </li>)}</ul>
+    </section>}
     <div className="takeaway"><b><B en="Key takeaway" zh="记住这一点"/></b><p><B en={e.takeaway} zh={l.takeaway}/></p></div>
     <h2 className="reference-heading"><B en="Further reading" zh="继续阅读"/></h2>
     <a className="resource-link" href={l.source.url} target="_blank" rel="noreferrer"><B en={l.source.title} zh={referenceTitles[l.source.title]}/><span className="resource-host">{new URL(l.source.url).hostname}<ExternalLink size={15} aria-hidden="true"/></span></a>
@@ -474,15 +514,29 @@ function LessonView({ lesson: l, parentLesson, onOpenLesson, onBack, backToPacke
    </section></TabsContent>
    <TabsContent value="quiz"><section className="quiz">
     <p className="overline"><B en="Check your understanding" zh="检查你的理解"/></p>
-    <h2><B en={e.quiz.question} zh={l.quiz.question}/></h2>
-    <div className="options">{l.quiz.options.map((option,i)=>{
-      const result = answer===null ? undefined : i===l.quiz.correct && answer===i ? 'correct' : answer===i ? 'wrong' : undefined;
-      return <button key={option} aria-pressed={answer===i} data-result={result} className={answer===i?'selected':''} onClick={()=>setAnswer(i)}>
-        <span className="answer-key" aria-hidden="true">{result==='correct'?<Check size={16}/>:result==='wrong'?<X size={16}/>:String.fromCharCode(65+i)}</span>
-        <B en={e.quiz.options[i]} zh={option}/>
-      </button>;
-    })}</div>
-    {answer!==null&&<div aria-live="polite" className={`feedback ${answer===l.quiz.correct?'correct':''}`}><b><B en={answer===l.quiz.correct?'Correct':'Try again'} zh={answer===l.quiz.correct?'回答正确':'再想一想'}/></b><p><B en={e.quiz.explanation} zh={l.quiz.explanation}/></p></div>}
+    <p className="quiz-progress" aria-live="polite"><B en={`${answeredCount} of ${quizItems.length} answered`} zh={`已答 ${answeredCount} / ${quizItems.length} 题`}/></p>
+    {quizItems.map((item,qi)=>{
+      const answer=answers[qi];
+      const order=optionOrder(l.id+'-'+qi,item.options.length);
+      return <div className="quiz-item" key={item.question.en} role="group" aria-labelledby={`q-${l.id}-${qi}`}>
+        <h2 id={`q-${l.id}-${qi}`}><span className="quiz-number">{qi+1}</span><B en={item.question.en} zh={item.question.zh}/></h2>
+        <div className="options">{order.map((oi,pos)=>{
+          const option=item.options[oi];
+          const result = answer===null ? undefined : oi===item.correct && answer===oi ? 'correct' : answer===oi ? 'wrong' : oi===item.correct ? 'answer' : undefined;
+          return <button key={option.en} aria-pressed={answer===oi} data-result={result} className={answer===oi?'selected':''} onClick={()=>setAnswers(prev=>prev.map((v,k)=>k===qi?oi:v))}>
+            <span className="answer-key" aria-hidden="true">{result==='correct'||result==='answer'?<Check size={16}/>:result==='wrong'?<X size={16}/>:String.fromCharCode(65+pos)}</span>
+            <B en={option.en} zh={option.zh}/>
+            {result==='answer'&&<span className="sr-only"> (correct answer / 正确答案)</span>}
+          </button>;
+        })}</div>
+        {answer!==null&&<div aria-live="polite" className={`feedback ${answer===item.correct?'correct':''}`}><b><B en={answer===item.correct?'Correct':'Try again'} zh={answer===item.correct?'回答正确':'再想一想'}/></b><p><B en={item.explanation.en} zh={item.explanation.zh}/></p></div>}
+      </div>;
+    })}
+    {answeredCount===quizItems.length && <div className="quiz-score" role="status">
+      <strong><B en={`You got ${rightCount} of ${quizItems.length} right`} zh={`答对 ${rightCount} / ${quizItems.length} 题`}/></strong>
+      <p><B en={rightCount===quizItems.length ? 'Well done. Mark the lesson complete or move on to the next one.' : 'Reread the explanations above, then try the questions again.'} zh={rightCount===quizItems.length ? '全部答对！可以标记完成，或进入下一课。' : '先看看上面的解析，再重新作答一次。'}/></p>
+      <button type="button" className="study-button" onClick={()=>setAnswers(quizItems.map(()=>null))}><RotateCcw size={16} aria-hidden="true"/><B en="Try again" zh="重新作答"/></button>
+    </div>}
    </section></TabsContent>
   </div>
   <div className="reader-end study-actions">

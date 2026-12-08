@@ -128,8 +128,8 @@ lessons.push(...[
     ],
     "takeaway": "Trunk 承载多个 VLAN；STP 让二层冗余不形成转发环路。",
     "source": {
-      "title": "Cisco · Networking Basics",
-      "url": "https://www.cisco.com/site/us/en/learn/topics/small-business/networking-basics.html"
+      "title": "Cisco Meraki · Spanning Tree Protocol overview",
+      "url": "https://documentation.meraki.com/Switching/MS_-_Switches/Design_and_Configure/Configuration_Guides/Port_and_VLAN_Configuration/Spanning_Tree_Protocol_(STP)_Overview"
     },
     "lab": {
       "title": "两个 VLAN 的隔离与互通",
@@ -219,7 +219,7 @@ lessons.push(...[
       },
       {
         "heading": "02 / 无线要看空口",
-        "body": "无线故障不仅可能来自 IP，还可能来自覆盖、干扰、信道利用率、漫游与认证。RSSI 反映信号强度，SNR 反映信号相对噪声的水平；更多发射功率并不一定改善双向通信。"
+        "body": "无线故障不仅可能来自 IP，还可能来自覆盖、干扰、信道利用率、漫游与认证。RSSI 反映信号强度，SNR 反映信号相对噪声的水平；更多发射功率并不一定改善双向通信。Wi-Fi 6E 和 Wi-Fi 7 使用的 6 GHz 频段要求 WPA3，只支持 WPA2 的设备无法接入该频段。"
       },
       {
         "heading": "03 / 固定一个排障顺序",
@@ -228,8 +228,8 @@ lessons.push(...[
     ],
     "takeaway": "ping 成功只证明特定 ICMP 交互成功，不等于业务可用。",
     "source": {
-      "title": "Cisco · Networking Basics",
-      "url": "https://www.cisco.com/site/us/en/learn/topics/small-business/networking-basics.html"
+      "title": "Cisco · Configure and filter IP access lists",
+      "url": "https://www.cisco.com/c/en/us/support/docs/security/ios-firewall/23602-confaccesslists.html"
     },
     "lab": {
       "title": "故障定位记录",
@@ -623,7 +623,7 @@ lessons.push(...[
       },
       {
         "heading": "03 / DHCP 与时间同步",
-        "body": "DHCP 分发地址、网关与 DNS 配置，注意作用域、排除范围、租约与授权。Kerberos 对时间偏差敏感，应检查域时间层级。排查域登录时同时查看 DNS、时间、域控可达性与事件日志。"
+        "body": "DHCP 分发地址、网关与 DNS 配置，注意作用域、排除范围、租约与授权。Kerberos 在时钟偏差超过允许值（默认 5 分钟）时会拒绝认证，应检查域时间层级。排查域登录时同时查看 DNS、时间、域控可达性与事件日志。"
       }
     ],
     "takeaway": "AD 故障经常需要同时核对 DNS、时间与网络，而不是立即重建账号。",
@@ -678,8 +678,8 @@ lessons.push(...[
     ],
     "takeaway": "权限和策略都必须以目标用户、目标计算机的实际结果验证。",
     "source": {
-      "title": "Microsoft Learn · AD DS Overview",
-      "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview"
+      "title": "Microsoft Learn · Group Policy overview",
+      "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-overview"
     },
     "lab": {
       "title": "为两个部门分配文件访问",
@@ -769,7 +769,7 @@ lessons.push(...[
       },
       {
         "heading": "02 / 控制管理凭据",
-        "body": "Windows LAPS 管理本地管理员密码的轮换与检索权限，减少相同本地密码横向扩散风险。把管理账号与日常账号分离，限制高权限登录范围。Trust 建立认证路径，但不自动授权访问资源。"
+        "body": "Windows LAPS 已内置于当前版本的 Windows，管理本地管理员密码的轮换与检索权限，减少相同本地密码横向扩散风险。旧版 Microsoft LAPS 插件从 Windows 11 23H2 起已弃用，应计划迁移到 Windows LAPS。把管理账号与日常账号分离，限制高权限登录范围。Trust 建立认证路径，但不自动授权访问资源。"
       },
       {
         "heading": "03 / PKI 管理信任链",
